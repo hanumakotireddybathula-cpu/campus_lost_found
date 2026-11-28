@@ -1,0 +1,11 @@
+const express = require('express');
+const User = require('../models/User');
+const Item = require('../models/Item');
+const Claim = require('../models/Claim');
+const { protect, adminOnly } = require('../middleware/auth');
+const router = express.Router();
+router.use(protect, adminOnly);
+router.get('/stats', async (req, res, next) => { try { const [totalUsers,totalItems,totalClaims,openItems,pendingClaims] = await Promise.all([User.countDocuments(),Item.countDocuments(),Claim.countDocuments(),Item.countDocuments({status:'Open'}),Claim.countDocuments({status:'Pending'})]); res.json({ totalUsers,totalItems,totalClaims,openItems,pendingClaims }); } catch(e) { next(e); } });
+router.get('/items', async (req,res,next) => { try { res.json({ items: await Item.find().populate('ownerId','name email').sort({createdAt:-1}) }); } catch(e) { next(e); } });
+router.get('/claims', async (req,res,next) => { try { res.json({ claims: await Claim.find().populate('itemId','name').populate('claimantId','name email').populate('ownerId','name email').sort({createdAt:-1}) }); } catch(e) { next(e); } });
+module.exports = router;

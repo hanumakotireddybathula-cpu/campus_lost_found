@@ -1,0 +1,11 @@
+flowchart LR
+  S[Student / Finder / Owner] --> UI[Responsive HTML CSS JS]
+  A[Administrator] --> UI
+  UI -->|HTTPS / REST JSON| API[Node.js + Express API]
+  API --> AUTH[JWT Auth + RBAC]
+  API --> DB[(MongoDB)]
+  API --> IMG[Item image uploads]
+  AUTH --> API
+  API --> ITEMS[Items & Search]
+  API --> CLAIMS[Claims Workflow]
+  API --> ADMIN[Admin Statistics & Moderation]
